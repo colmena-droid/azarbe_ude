@@ -752,23 +752,25 @@ const Cierre: React.FC = () => {
   );
 };
 
-// ---------- Efectos de sonido (ElevenLabs SFX), frames absolutos ----------
+// ---------- Efectos de sonido, frames absolutos ----------
+// pop-alternativo (aportado): solo pastillas importantes del inicio · pop-original (ElevenLabs): productos.
+// click (aportado): elementos del área de cliente. whoosh/contador/papel/brillo: ElevenLabs.
 // Inicio de escenas: catálogo 164 · cliente 476 · cierre 800.
 const H1 = 0, H2 = DUR.hook, H3 = H2 + DUR.catalogo, H4 = H3 + DUR.cliente;
 const SFX: [string, number, number][] = [
   // [efecto, frame, volumen]
   ["whoosh", H1 + 1, 0.3],
   ["whoosh", H1 + 16, 0.25], // dispositivos
-  ...PASTILLAS.map((p) => ["pop", H1 + p.desde, 0.4] as [string, number, number]),
+  ...PASTILLAS.map((p) => ["pop-alternativo", H1 + p.desde, 0.45] as [string, number, number]),
   ["whoosh", H2, 0.25],
   ["contador", H2 + 78, 0.35],
   ["whoosh", H2 + 104, 0.22], // el bloque sube
-  ...PRODUCTOS.map((p) => ["pop", H2 + p.desde, 0.42] as [string, number, number]),
-  ["pop", H2 + MUCHO_MAS, 0.5],
+  ...PRODUCTOS.map((p) => ["pop-original", H2 + p.desde, 0.42] as [string, number, number]),
+  ["pop-original", H2 + MUCHO_MAS, 0.5],
   ["whoosh", H3, 0.25],
-  ["clic", H3 + 3, 0.4], // etiqueta ÁREA DE CLIENTE
+  ["click", H3 + 3, 0.5], // etiqueta ÁREA DE CLIENTE
   ["whoosh", H3 + 14, 0.2], // panel
-  ...VENTAJAS.map((v) => ["clic", H3 + v.desde, 0.45] as [string, number, number]),
+  ...VENTAJAS.map((v) => ["click", H3 + v.desde, 0.55] as [string, number, number]),
   ["papel", H3 + 118, 0.35],
   ["papel", H3 + 150, 0.35],
   ["whoosh", H4, 0.3],
@@ -805,6 +807,18 @@ export const Lanzamiento: React.FC = () => {
         ))}
       </Series>
       <Efectos />
+      {/* Música de fondo muy baja (pista a -8 LUFS → ~-33 LUFS bajo la voz); sube un poco al final, sin voz */}
+      <Audio
+        src={staticFile("audio/musica-fondo-energetic-pop-guitar.mp3")}
+        volume={(f) =>
+          interpolate(
+            f,
+            [0, 15, 845, 860, DURACION_LANZAMIENTO - 25, DURACION_LANZAMIENTO],
+            [0, 0.055, 0.055, 0.11, 0.11, 0],
+            clamp,
+          )
+        }
+      />
       <Sequence from={RETRASO_VOZ}>
         <Audio src={staticFile("audio/004-lanzamiento-voz-a-norm.mp3")} />
       </Sequence>

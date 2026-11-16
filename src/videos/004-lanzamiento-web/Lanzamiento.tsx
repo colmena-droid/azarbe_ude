@@ -752,6 +752,39 @@ const Cierre: React.FC = () => {
   );
 };
 
+// ---------- Efectos de sonido (ElevenLabs SFX), frames absolutos ----------
+// Inicio de escenas: catálogo 164 · cliente 476 · cierre 800.
+const H1 = 0, H2 = DUR.hook, H3 = H2 + DUR.catalogo, H4 = H3 + DUR.cliente;
+const SFX: [string, number, number][] = [
+  // [efecto, frame, volumen]
+  ["whoosh", H1 + 1, 0.3],
+  ["whoosh", H1 + 16, 0.25], // dispositivos
+  ...PASTILLAS.map((p) => ["pop", H1 + p.desde, 0.4] as [string, number, number]),
+  ["whoosh", H2, 0.25],
+  ["contador", H2 + 78, 0.35],
+  ["whoosh", H2 + 104, 0.22], // el bloque sube
+  ...PRODUCTOS.map((p) => ["pop", H2 + p.desde, 0.42] as [string, number, number]),
+  ["pop", H2 + MUCHO_MAS, 0.5],
+  ["whoosh", H3, 0.25],
+  ["clic", H3 + 3, 0.4], // etiqueta ÁREA DE CLIENTE
+  ["whoosh", H3 + 14, 0.2], // panel
+  ...VENTAJAS.map((v) => ["clic", H3 + v.desde, 0.45] as [string, number, number]),
+  ["papel", H3 + 118, 0.35],
+  ["papel", H3 + 150, 0.35],
+  ["whoosh", H4, 0.3],
+  ["brillo", H4 + 30, 0.45], // logos
+];
+
+const Efectos: React.FC = () => (
+  <>
+    {SFX.map(([n, f, v], i) => (
+      <Sequence key={i} from={f} durationInFrames={45}>
+        <Audio src={staticFile(`audio/sfx/${n}.mp3`)} volume={v} />
+      </Sequence>
+    ))}
+  </>
+);
+
 export const Lanzamiento: React.FC = () => {
   const escenas: [keyof typeof DUR, React.FC][] = [
     ["hook", Gancho],
@@ -771,6 +804,7 @@ export const Lanzamiento: React.FC = () => {
           </Series.Sequence>
         ))}
       </Series>
+      <Efectos />
       <Sequence from={RETRASO_VOZ}>
         <Audio src={staticFile("audio/004-lanzamiento-voz-a-norm.mp3")} />
       </Sequence>

@@ -300,38 +300,6 @@ const Dispositivos: React.FC<{ x: number; y: number; escala?: number; delay?: nu
   );
 };
 
-// Flecha dibujada a mano (como en la gráfica)
-const Flecha: React.FC<{ x: number; y: number; desde: number }> = ({ x, y, desde }) => {
-  const frame = useCurrentFrame();
-  const p = interpolate(frame, [desde, desde + 18], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
-  const q = interpolate(frame, [desde + 14, desde + 24], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
-  return (
-    <svg width={260} height={220} viewBox="0 0 260 220" style={{ position: "absolute", left: x, top: y, overflow: "visible" }}>
-      <path
-        d="M10 6 C 22 70, 80 132, 214 158"
-        fill="none"
-        stroke={NEGRO}
-        strokeWidth={13}
-        strokeLinecap="round"
-        pathLength={1}
-        strokeDasharray={1}
-        strokeDashoffset={1 - p}
-      />
-      <path
-        d="M150 104 C 180 118, 205 138, 218 158 C 190 168, 160 170, 128 168"
-        fill="none"
-        stroke={NEGRO}
-        strokeWidth={13}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        pathLength={1}
-        strokeDasharray={1}
-        strokeDashoffset={1 - q}
-      />
-    </svg>
-  );
-};
-
 const Pastilla: React.FC<{ texto: string; color: string; tinta?: string; desde: number; x: number; y: number; giro?: number }> = ({
   texto,
   color,
@@ -369,66 +337,74 @@ const Pastilla: React.FC<{ texto: string; color: string; tinta?: string; desde: 
 };
 
 // =============== 1 · Gancho: «Nueva web, más cercanía» ===============
+const PASTILLAS = [
+  { texto: "Más fácil", color: C.lima, tinta: NEGRO, desde: 66, giro: -4 },
+  { texto: "Más rápida", color: C.amarillo, tinta: NEGRO, desde: 93, giro: 3 },
+  { texto: "Más cerca de ti", color: C.rojo, tinta: "#fff", desde: 128, giro: -3 },
+];
+
 const Gancho: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const l1 = sp(frame, fps, 0);
   const l2 = sp(frame, fps, 6);
-  const sub = sp(frame, fps, 16);
   return (
     <AbsoluteFill>
       <Puntos />
-      <div style={{ position: "absolute", left: 90, top: 250, right: 80, fontFamily: SERIF, fontWeight: 900, color: NEGRO, fontSize: 138, lineHeight: 0.98, letterSpacing: -1.5, wordSpacing: 6 }}>
+      <div style={{ position: "absolute", left: 90, top: 290, right: 80, fontFamily: SERIF, fontWeight: 900, color: NEGRO, fontSize: 138, lineHeight: 0.98, letterSpacing: -1.5, wordSpacing: 6 }}>
         <div style={{ opacity: l1, transform: `translateY(${(1 - l1) * 50}px)` }}>Nueva web,</div>
         <div style={{ opacity: l2, transform: `translateY(${(1 - l2) * 50}px)` }}>más cercanía</div>
       </div>
-      <div
-        style={{
-          position: "absolute",
-          left: 90,
-          top: 550,
-          right: 110,
-          fontFamily: JOST,
-          fontWeight: 400,
-          fontSize: 54,
-          lineHeight: 1.22,
-          color: NEGRO,
-          opacity: sub,
-          transform: `translateY(${(1 - sub) * 30}px)`,
-        }}
-      >
-        Lanzamos nueva web para que encuentres fácilmente todo lo que necesita tu centro
+      {/* hueco sobre los dispositivos: «Más fácil, más rápida y más cerca de ti» */}
+      <div style={{ position: "absolute", left: 30, right: 30, top: 655, display: "flex", justifyContent: "center", gap: 18 }}>
+        {PASTILLAS.map((p) => {
+          const s = sp(frame, fps, p.desde, 11, 170);
+          return (
+            <div
+              key={p.texto}
+              style={{
+                background: p.color,
+                color: p.tinta,
+                fontFamily: JOST,
+                fontWeight: 600,
+                fontSize: 44,
+                padding: "12px 30px",
+                borderRadius: 60,
+                whiteSpace: "nowrap",
+                opacity: frame < p.desde ? 0 : 1,
+                transform: `scale(${frame < p.desde ? 0 : s}) rotate(${p.giro}deg)`,
+                boxShadow: "0 14px 30px rgba(0,0,0,0.16)",
+              }}
+            >
+              {p.texto}
+            </div>
+          );
+        })}
       </div>
-      <Dispositivos x={40} y={930} delay={20} scrollHasta={150} />
-      <Flecha x={50} y={800} desde={52} />
-      {/* sincronizado: «Más fácil, más rápida y más cerca de ti» */}
-      <Pastilla texto="Más fácil" color={C.lima} tinta={NEGRO} desde={66} x={70} y={1500} giro={-4} />
-      <Pastilla texto="Más rápida" color={C.amarillo} tinta={NEGRO} desde={93} x={350} y={1530} giro={3} />
-      <Pastilla texto="Más cerca de ti" color={C.rojo} desde={128} x={560} y={1470} giro={-3} />
+      <Dispositivos x={40} y={830} delay={14} scrollHasta={150} />
     </AbsoluteFill>
   );
 };
 
 // =============== 2 · Catálogo: +200.000 referencias ===============
-// Posiciones de la barra de categorías de la web (px CSS sobre 1440)
-const CATEGORIAS = [
-  { desde: 129, chip: "Material escolar", cap: "cat-papeleria", nav: [168, 82], color: C.lima, tinta: NEGRO },
-  { desde: 162, chip: "Didáctico", cap: "cat-didactico", nav: [384, 222], color: C.amarillo, tinta: NEGRO },
-  { desde: 186, chip: "Robótica", cap: "cat-robotica", nav: [645, 184], color: C.rojo, tinta: "#fff" },
-  { desde: 212, chip: "Juegos", cap: "cat-didactico", nav: [384, 222], color: C.cian, tinta: "#fff" },
-  { desde: 233, chip: "Libros", cap: "cat-libros", nav: [288, 62], color: C.lima, tinta: NEGRO },
-  { desde: 250, chip: "Mobiliario", cap: "cat-mobiliario", nav: [862, 90], color: C.amarillo, tinta: NEGRO },
-  { desde: 286, chip: "¡Y mucho más!", cap: "", nav: [0, 0], color: NEGRO, tinta: "#fff" },
+// Un producto real de la web (recortado) por categoría, sincronizado con la locución.
+const PRODUCTOS = [
+  { desde: 129, chip: "Material escolar", img: "escolar-lapices-giotto", color: C.lima, tinta: NEGRO },
+  { desde: 162, chip: "Didáctico", img: "didactico-bloques", color: C.amarillo, tinta: NEGRO },
+  { desde: 186, chip: "Robótica", img: "robotica-bee-bot", color: C.rojo, tinta: "#fff" },
+  { desde: 212, chip: "Juegos", img: "juegos-jenga", color: C.cian, tinta: "#fff" },
+  { desde: 233, chip: "Libros", img: "libros-noche-de-reyes", color: C.lima, tinta: NEGRO },
+  { desde: 250, chip: "Mobiliario", img: "mobiliario-silla", color: C.amarillo, tinta: NEGRO },
 ];
+const MUCHO_MAS = 286;
 
 const Contador: React.FC<{ desde: number }> = ({ desde }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const s = sp(frame, fps, desde, 13, 150);
   const n = Math.round(interpolate(frame, [desde, desde + 26], [0, 200000], { ...clamp, easing: Easing.out(Easing.cubic) }));
-  if (frame < desde) return null;
   return (
-    <div style={{ position: "absolute", left: 80, top: 340, opacity: s, transform: `scale(${0.85 + 0.15 * s})`, transformOrigin: "left center" }}>
+    <div style={{ marginTop: 20, opacity: frame < desde ? 0 : s, transform: `scale(${0.85 + 0.15 * s})`, transformOrigin: "left center" }}>
       <div style={{ fontFamily: SERIF, fontWeight: 900, fontSize: 200, lineHeight: 0.95, letterSpacing: -2, color: NEGRO }}>
         +{n.toLocaleString("de-DE")}
       </div>
@@ -439,141 +415,116 @@ const Contador: React.FC<{ desde: number }> = ({ desde }) => {
   );
 };
 
+const Producto: React.FC<{ p: (typeof PRODUCTOS)[number]; cx: number; top: number; i: number }> = ({ p, cx, top, i }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  if (frame < p.desde) return null;
+  const s = sp(frame, fps, p.desde, 10, 150);
+  const chip = sp(frame, fps, p.desde + 5, 11, 180);
+  const flota = Math.sin((frame - p.desde) / 14 + i) * 6;
+  return (
+    <div style={{ position: "absolute", left: cx - 165, top, width: 330, height: 400 }}>
+      <div
+        style={{
+          position: "absolute",
+          left: 45,
+          top: 262,
+          width: 240,
+          height: 40,
+          borderRadius: "50%",
+          background: "radial-gradient(closest-side, rgba(0,0,0,0.22), rgba(0,0,0,0))",
+          opacity: s,
+          transform: `scaleX(${s})`,
+        }}
+      />
+      <div
+        style={{
+          position: "absolute",
+          left: 15,
+          top: 0,
+          width: 300,
+          height: 280,
+          display: "flex",
+          alignItems: "flex-end",
+          justifyContent: "center",
+          transform: `translateY(${(1 - s) * 80 + flota}px) scale(${0.3 + 0.7 * s}) rotate(${(1 - s) * (i % 2 ? 14 : -14)}deg)`,
+          transformOrigin: "50% 100%",
+          opacity: Math.min(1, s * 1.5),
+        }}
+      >
+        <Img src={staticFile(`productos/${p.img}.png`)} style={{ maxWidth: 290, maxHeight: 270, objectFit: "contain", filter: "drop-shadow(0 10px 14px rgba(0,0,0,0.18))" }} />
+      </div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 305, display: "flex", justifyContent: "center" }}>
+        <div
+          style={{
+            background: p.color,
+            color: p.tinta,
+            fontFamily: JOST,
+            fontWeight: 600,
+            fontSize: 40,
+            padding: "10px 28px",
+            borderRadius: 60,
+            whiteSpace: "nowrap",
+            transform: `scale(${chip}) rotate(${i % 2 ? 2 : -2}deg)`,
+            boxShadow: "0 10px 24px rgba(0,0,0,0.12)",
+          }}
+        >
+          {p.chip}
+        </div>
+      </div>
+    </div>
+  );
+};
+
 const Catalogo: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = sp(frame, fps, 0);
-  const lap = sp(frame, fps, 4, 16, 110);
-  const activa = [...CATEGORIAS].reverse().find((c) => frame >= c.desde && c.cap);
-  const cats = CATEGORIAS.filter((c) => c.cap);
-  // zoom de cámara sobre la captura de categoría (centro CSS 720×380)
-  const z = 1.3;
+  // el bloque de texto empieza centrado y sube para dejar sitio a los productos
+  const sube = interpolate(frame, [104, 126], [380, 0], { ...clamp, easing: suave });
+  const mas = sp(frame, fps, MUCHO_MAS, 10, 170);
+  const cols = [195, 540, 885];
   return (
     <AbsoluteFill>
       <Puntos />
-      <div
-        style={{
-          position: "absolute",
-          left: 90,
-          top: 250,
-          right: 90,
-          fontFamily: JOST,
-          fontWeight: 500,
-          fontSize: 56,
-          lineHeight: 1.1,
-          color: NEGRO,
-          opacity: t,
-          transform: `translateY(${(1 - t) * 40}px)`,
-        }}
-      >
-        Todo lo que necesita tu centro
+      <div style={{ position: "absolute", left: 90, right: 90, top: 250, transform: `translateY(${sube}px)` }}>
+        <div
+          style={{
+            fontFamily: JOST,
+            fontWeight: 500,
+            fontSize: 56,
+            lineHeight: 1.1,
+            color: NEGRO,
+            opacity: t,
+            transform: `translateY(${(1 - t) * 40}px)`,
+          }}
+        >
+          Todo lo que necesita tu centro
+        </div>
+        <Contador desde={78} />
       </div>
-      <Contador desde={78} />
-      <Portatil x={95} y={720} w={890} style={{ opacity: lap, transform: `translateY(${(1 - lap) * 140}px)` }}>
-        {(sw, sh) => {
-          const s = sw / 1440; // escala CSS → pantalla sin zoom
-          return (
-            <>
-              <Captura
-                src={CAP("home-desk")}
-                srcW={2880}
-                sw={sw}
-                scroll={interpolate(frame, [10, 125], [0, 1700], { ...clamp, easing: suave })}
-              />
-              {cats.map((c, i) => {
-                const primera = cats.findIndex((x) => x.cap === c.cap) === i;
-                if (!primera) return null;
-                const visible = activa?.cap === c.cap;
-                const desdeVis = CATEGORIAS.filter((x) => x.cap === c.cap)[0].desde;
-                const op = visible ? interpolate(frame, [desdeVis, desdeVis + 5], [0, 1], clamp) : 0;
-                const punch = visible ? 1 + 0.04 * (1 - sp(frame, fps, desdeVis, 12, 160)) : 1;
-                const zz = z * punch;
-                const cx = 720;
-                const cy = 380;
-                return (
-                  <div
-                    key={c.cap}
-                    style={{
-                      position: "absolute",
-                      left: 0,
-                      top: 0,
-                      width: sw,
-                      height: sh,
-                      opacity: op,
-                      overflow: "hidden",
-                      background: "#fff",
-                    }}
-                  >
-                    <div
-                      style={{
-                        position: "absolute",
-                        left: sw / 2 - cx * s * zz,
-                        top: sh / 2 - cy * s * zz,
-                        width: 1440,
-                        height: 900,
-                        transform: `scale(${s * zz})`,
-                        transformOrigin: "0 0",
-                      }}
-                    >
-                      <Img src={staticFile(CAP(c.cap))} style={{ width: 1440, height: 900, display: "block" }} />
-                      {activa && activa.cap === c.cap ? (
-                        <div
-                          style={{
-                            position: "absolute",
-                            left: activa.nav[0] - 12,
-                            top: 94,
-                            width: activa.nav[1] + 24,
-                            height: 34,
-                            borderRadius: 18,
-                            border: `4px solid ${activa.color === NEGRO ? C.amarillo : activa.color}`,
-                            boxShadow: `0 0 0 8px ${activa.color}33`,
-                          }}
-                        />
-                      ) : null}
-                    </div>
-                  </div>
-                );
-              })}
-            </>
-          );
-        }}
-      </Portatil>
-      {/* chips de categorías, sincronizados con la locución */}
-      <div
-        style={{
-          position: "absolute",
-          left: 70,
-          right: 70,
-          top: 1350,
-          display: "flex",
-          flexWrap: "wrap",
-          justifyContent: "center",
-          gap: 20,
-        }}
-      >
-        {CATEGORIAS.map((c) => {
-          const s = sp(frame, fps, c.desde, 11, 180);
-          return (
-            <div
-              key={c.chip}
-              style={{
-                background: c.color,
-                color: c.tinta,
-                fontFamily: JOST,
-                fontWeight: 600,
-                fontSize: 46,
-                padding: "12px 32px",
-                borderRadius: 60,
-                opacity: frame < c.desde ? 0 : 1,
-                transform: `scale(${frame < c.desde ? 0 : s})`,
-                boxShadow: "0 10px 24px rgba(0,0,0,0.12)",
-              }}
-            >
-              {c.chip}
-            </div>
-          );
-        })}
-      </div>
+      {PRODUCTOS.map((p, i) => (
+        <Producto key={p.img} p={p} i={i} cx={cols[i % 3]} top={i < 3 ? 665 : 1095} />
+      ))}
+      {frame >= MUCHO_MAS ? (
+        <div style={{ position: "absolute", left: 0, right: 0, top: 1500, display: "flex", justifyContent: "center" }}>
+          <div
+            style={{
+              background: NEGRO,
+              color: "#fff",
+              fontFamily: JOST,
+              fontWeight: 700,
+              fontSize: 58,
+              padding: "16px 48px",
+              borderRadius: 70,
+              transform: `scale(${mas}) rotate(-3deg)`,
+              boxShadow: "0 16px 36px rgba(0,0,0,0.25)",
+            }}
+          >
+            ¡Y mucho más!
+          </div>
+        </div>
+      ) : null}
     </AbsoluteFill>
   );
 };
